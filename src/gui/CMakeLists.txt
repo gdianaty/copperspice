@@ -50,7 +50,6 @@ include_directories(
    ${CMAKE_SOURCE_DIR}/src/3rdparty/freetype/include/freetype
    ${CMAKE_SOURCE_DIR}/src/3rdparty/harfbuzz/src
    ${CMAKE_SOURCE_DIR}/src/3rdparty/libtiff/libtiff
-   ${CMAKE_SOURCE_DIR}/src/3rdparty/libmng
    ${CMAKE_SOURCE_DIR}/src/3rdparty/libpng
 )
 
@@ -61,7 +60,18 @@ if (${JPEG_FOUND})
    )
 else()
    include_directories(
-      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libjpeg/src
+   )
+endif()
+
+if (${PNG_FOUND})
+   include_directories(
+      # using system library
+      ${PNG_INCLUDE_DIR}
+   )
+else()
+   include_directories(
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/libpng
    )
 endif()
 
@@ -204,6 +214,13 @@ if (${JPEG_FOUND})
    target_link_libraries(CsGui
       PRIVATE
       ${JPEG_LIBRARIES}
+   )
+endif()
+
+if (${PNG_FOUND})
+   target_link_libraries(CsGui
+      PRIVATE
+      ${PNG_LIBRARIES}
    )
 endif()
 

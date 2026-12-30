@@ -34,6 +34,19 @@ extern "C" {
 #include <tiffio.h>
 }
 
+// turn off tiff libraray messages for unit tests only
+using CsTiffMsgHandler = void (*)(const char *, const char *, va_list);
+
+Q_GUI_EXPORT CsTiffMsgHandler cs_errorTiff(CsTiffMsgHandler bob)
+{
+   return TIFFSetErrorHandler(bob);
+}
+
+Q_GUI_EXPORT CsTiffMsgHandler cs_warningTiff(CsTiffMsgHandler bob)
+{
+   return TIFFSetWarningHandler(bob);
+}
+
 tsize_t qtiffReadProc(thandle_t fd, tdata_t buf, tsize_t size)
 {
    QIODevice *device = static_cast<QTiffHandler *>(fd)->device();
@@ -571,10 +584,12 @@ bool QTiffHandler::write(const QImage &image)
       TIFFClose(tiff);
 
    } else {
-      if (!TIFFSetField(tiff, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_RGB)
-         || !TIFFSetField(tiff, TIFFTAG_COMPRESSION, compression == NoCompression ? COMPRESSION_NONE : COMPRESSION_LZW)
-         || !TIFFSetField(tiff, TIFFTAG_SAMPLESPERPIXEL, 4)
-         || !TIFFSetField(tiff, TIFFTAG_BITSPERSAMPLE, 8)) {
+      const uint16_t extraSamples = EXTRASAMPLE_UNASSALPHA;
+
+      if (! TIFFSetField(tiff, TIFFTAG_PHOTOMETRIC, PHOTOMETRIC_RGB) ||
+            ! TIFFSetField(tiff, TIFFTAG_COMPRESSION, compression == NoCompression ? COMPRESSION_NONE : COMPRESSION_LZW) ||
+            ! TIFFSetField(tiff, TIFFTAG_SAMPLESPERPIXEL, 4) || ! TIFFSetField(tiff, TIFFTAG_EXTRASAMPLES, 1, &extraSamples) ||
+            ! TIFFSetField(tiff, TIFFTAG_BITSPERSAMPLE, 8)) {
          TIFFClose(tiff);
          return false;
       }

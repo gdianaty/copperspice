@@ -169,7 +169,7 @@ TEST_CASE("QUrlQuery empty", "[qurlquery]")
    REQUIRE(data.query() == QString("a=1"));
 }
 
-TEST_CASE("QUrlQuery escape-chars", "[qurlquery]")
+TEST_CASE("QUrlQuery escape_chars", "[qurlquery]")
 {
    QUrlQuery qry;
 
@@ -234,7 +234,7 @@ TEST_CASE("QUrlQuery query", "[qurlquery]")
 
       REQUIRE(data.queryItems().size() == 1);
 
-      REQUIRE(data.queryItems()[0].first.isEmpty());
+      REQUIRE(data.queryItems()[0].first.isEmpty() == true);
       REQUIRE(data.queryItems()[0].second == "value");
    }
 
