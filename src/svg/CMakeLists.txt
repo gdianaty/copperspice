@@ -25,6 +25,18 @@ include_directories(
    ${CMAKE_SOURCE_DIR}/src/3rdparty/harfbuzz/src
 )
 
+# Bring in ZLIB
+if (${ZLIB_FOUND})
+   include_directories(
+      # using system library
+      ${ZLIB_INCLUDE_DIR}
+   )
+else()
+   include_directories(
+      ${CMAKE_SOURCE_DIR}/src/3rdparty/zlib
+   )
+endif()
+
 set(SVG_PUBLIC_INCLUDES
    QtSvg
    QGraphicsSvgItem
